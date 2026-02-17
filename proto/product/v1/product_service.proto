@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "product-catalog-service/proto/product/v1;productv1";
+
+import "google/protobuf/timestamp.proto";
+
+service ProductService {
+    // Commands
+    rpc CreateProduct(CreateProductRequest) returns (CreateProductReply);
+    rpc UpdateProduct(UpdateProductRequest) returns (UpdateProductReply);
+    rpc ActivateProduct(ActivateProductRequest) returns (ActivateProductReply);
+    rpc DeactivateProduct(DeactivateProductRequest) returns (DeactivateProductReply);
+    rpc ArchiveProduct(ArchiveProductRequest) returns (ArchiveProductReply);
+    rpc ApplyDiscount(ApplyDiscountRequest) returns (ApplyDiscountReply);
+    rpc RemoveDiscount(RemoveDiscountRequest) returns (RemoveDiscountReply);
+
+    // Queries
+    rpc GetProduct(GetProductRequest) returns (GetProductReply);
+    rpc ListProducts(ListProductsRequest) returns (ListProductsReply);
+}
+
+// Money representation using numerator/denominator for precision
+message Money {
+    int64 numerator = 1;
+    int64 denominator = 2;
+}
+
+// Discount information
+message Discount {
+    string percent = 1; // Decimal string e.g., "20.5"
+    google.protobuf.Timestamp start_date = 2;
+    google.protobuf.Timestamp end_date = 3;
+}
+
+// Product representation
+message Product {
+    string product_id = 1;
+    string name = 2;
+    string description = 3;
+    string category = 4;
+    Money base_price = 5;
+    Money effective_price = 6;
+    Discount discount = 7;
+    string status = 8;
+    google.protobuf.Timestamp created_at = 9;
+    google.protobuf.Timestamp updated_at = 10;
+}
+
+// CreateProduct
+message CreateProductRequest {
+    string name = 1;
+    string description = 2;
+    string category = 3;
+    Money base_price = 4;
+}
+
+message CreateProductReply {
+    string product_id = 1;
+}
+
+// UpdateProduct
+message UpdateProductRequest {
+    string product_id = 1;
+    optional string name = 2;
+    optional string description = 3;
+    optional string category = 4;
+}
+
+message UpdateProductReply {}
+
+// ActivateProduct
+message ActivateProductRequest {
+    string product_id = 1;
+}
+
+message ActivateProductReply {}
+
+// DeactivateProduct
+message DeactivateProductRequest {
+    string product_id = 1;
+}
+
+message DeactivateProductReply {}
+
+// ArchiveProduct
+message ArchiveProductRequest {
+    string product_id = 1;
+}
+
+message ArchiveProductReply {}
+
+// ApplyDiscount
+message ApplyDiscountRequest {
+    string product_id = 1;
+    string discount_percent = 2; // Decimal string e.g., "15.5"
+    google.protobuf.Timestamp start_date = 3;
+    google.protobuf.Timestamp end_date = 4;
+}
+
+message ApplyDiscountReply {}
+
+// RemoveDiscount
+message RemoveDiscountRequest {
+    string product_id = 1;
+}
+
+message RemoveDiscountReply {}
+
+// GetProduct
+message GetProductRequest {
+    string product_id = 1;
+}
+
+message GetProductReply {
+    Product product = 1;
+}
+
+// ListProducts
+message ListProductsRequest {
+    string category = 1;
+    int32 page_size = 2;
+    string page_token = 3;
+}
+
+message ListProductsReply {
+    repeated Product products = 1;
+    string next_page_token = 2;
+}
